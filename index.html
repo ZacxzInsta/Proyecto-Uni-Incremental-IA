@@ -3,60 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jardín Incremental</title>
+  <title>Crónicas de Teyvat — Incremental</title>
   <style>
     :root {
-      --bg: #fff9f4;
-      --surface: #ffffff;
-      --surface-soft: #fff0eb;
-      --pink: #f4b8c8;
-      --pink-dark: #d982a0;
-      --lavender: #d9cff7;
-      --blue: #c9e4f5;
-      --mint: #ccebdc;
-      --yellow: #f8e7ad;
-      --peach: #f7d1bd;
-      --text: #554b60;
-      --muted: #91869a;
-      --border: #eee3e8;
-      --shadow: 0 12px 30px rgba(111, 83, 111, .09);
-      --radius: 20px;
-      --font: 'Trebuchet MS', 'Segoe UI', sans-serif;
+      --bg: #101c2a;
+      --surface: rgba(29, 47, 63, .94);
+      --surface-soft: #263f50;
+      --pink: #b8d9d2;
+      --pink-dark: #9bc9bd;
+      --lavender: #b9c7e8;
+      --blue: #9dc9df;
+      --mint: #a9d8c6;
+      --yellow: #e8cf91;
+      --peach: #d9b79e;
+      --text: #f1ead8;
+      --muted: #b4c2c4;
+      --border: rgba(220, 202, 153, .32);
+      --shadow: 0 14px 36px rgba(0, 0, 0, .28);
+      --radius: 18px;
+      --font: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at top left, #fce8ee 0, transparent 35%), var(--bg);
+      background: radial-gradient(ellipse at 12% 8%, rgba(112, 177, 166, .22), transparent 32%), radial-gradient(ellipse at 88% 18%, rgba(193, 163, 104, .16), transparent 30%), linear-gradient(145deg, #101c2a, #172b3a 55%, #1c3440);
       color: var(--text);
       font-family: var(--font);
     }
     button { font: inherit; }
     .page { width: min(1100px, 92%); margin: 0 auto; padding: 34px 0 50px; }
     header { text-align: center; margin-bottom: 24px; }
-    .eyebrow { color: var(--pink-dark); font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-    h1 { margin: 8px 0 6px; font-size: clamp(2rem, 5vw, 3.3rem); letter-spacing: -.04em; }
+    .eyebrow { color: var(--yellow); font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 8px 0 6px; font-size: clamp(2rem, 5vw, 3.3rem); letter-spacing: .035em; color: #f0dfb5; text-shadow: 0 3px 18px rgba(196, 166, 102, .22); }
     .subtitle { color: var(--muted); margin: 0; }
     .top-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 18px; margin-bottom: 18px; }
-    .panel, .generator, .upgrade-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .panel, .generator, .upgrade-card { background: linear-gradient(145deg, rgba(39, 62, 78, .97), rgba(26, 43, 58, .97)); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
     .panel { padding: 22px; }
-    .main-stat { text-align: center; background: linear-gradient(135deg, #fff 0%, #fff0f3 100%); }
+    .main-stat { text-align: center; background: linear-gradient(135deg, rgba(67, 103, 111, .92), rgba(39, 66, 80, .96)); }
     .stat-label { color: var(--muted); font-size: .9rem; }
     .currency { font-size: clamp(2.5rem, 7vw, 4rem); line-height: 1.15; font-weight: 900; margin: 6px 0; font-variant-numeric: tabular-nums; }
-    .per-second { color: #7b9d8a; font-weight: 700; }
+    .per-second { color: #a9d8c6; font-weight: 700; }
     .stats-row { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; margin-top: 16px; color: var(--muted); font-size: .86rem; }
     .click-button, .action-button, .buy-button { border: 0; border-radius: 14px; padding: 13px 18px; font-weight: 800; cursor: pointer; transition: transform .15s ease, filter .15s ease, opacity .15s ease; }
     button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.02); }
     button:active:not(:disabled) { transform: translateY(0); }
     button:disabled { opacity: .45; cursor: not-allowed; }
-    .click-button { margin-top: 16px; background: var(--pink); color: #70495a; min-width: 190px; box-shadow: 0 5px 0 #e5a3b7; }
+    .click-button { margin-top: 16px; background: linear-gradient(135deg, #b8d9d2, #8fbeb5); color: #17313a; min-width: 190px; box-shadow: 0 5px 0 #638f89; }
     .side-panel { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
     .side-panel h2, .section-heading h2 { margin: 0; font-size: 1.2rem; }
     .side-panel p { margin: 7px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
-    .action-button { width: 100%; color: #51465c; }
-    .upgrade-action { background: var(--lavender); }
-    .prestige-action { background: var(--yellow); }
+    .action-button { width: 100%; color: #243642; }
+    .upgrade-action { background: linear-gradient(135deg, #c4cfea, #9daed4); }
+    .prestige-action { background: linear-gradient(135deg, #f0d99f, #d5b96f); }
     .action-note { font-size: .78rem; color: var(--muted); text-align: center; margin-top: 7px; }
     .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: 28px 2px 13px; }
     .section-heading p { margin: 0; color: var(--muted); font-size: .85rem; }
@@ -64,13 +64,24 @@
     .generator { padding: 17px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
     .generator-info { min-width: 0; }
     .generator-title { display: flex; align-items: center; gap: 9px; font-weight: 900; }
-    .generator-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; font-size: 1.25rem; background: var(--surface-soft); }
+    .generator-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; font-size: 1.25rem; background: linear-gradient(145deg, #38596a, #2b4658); border: 1px solid var(--border); }
     .generator-desc { color: var(--muted); font-size: .8rem; margin: 5px 0 8px 47px; }
-    .generator-meta { color: #82998d; font-size: .8rem; margin-left: 47px; }
-    .buy-button { background: var(--mint); color: #476b5a; min-width: 112px; }
+    .generator-meta { color: #a9d8c6; font-size: .8rem; margin-left: 47px; }
+    .buy-button { background: linear-gradient(135deg, #b9dfc9, #8ebda9); color: #203d37; min-width: 112px; }
     .buy-button span { display: block; font-size: .72rem; font-weight: 600; opacity: .8; margin-top: 3px; }
+    .generator-actions { display: flex; flex-direction: column; align-items: stretch; gap: 0; position: relative; }
+    .debug-trigger { display: block; width: 100%; height: 14px; padding: 0; margin: 0; border: 0; background: transparent; opacity: 0; cursor: default; }
+    .debug-trigger:focus-visible { opacity: 1; outline: 2px dashed var(--yellow); outline-offset: 1px; }
+    .debug-panel { width: 190px; margin-top: 4px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: #172b3a; box-shadow: var(--shadow); }
+    .debug-panel[hidden] { display: none; }
+    .debug-panel label { display: block; color: var(--muted); font-size: .76rem; margin-bottom: 6px; }
+    .debug-panel input { width: 100%; min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: #263f50; color: var(--text); font: inherit; }
+    .debug-actions { display: flex; gap: 6px; margin-top: 7px; }
+    .debug-actions button { flex: 1; border: 0; border-radius: 8px; padding: 7px 5px; font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; }
+    .debug-add { background: var(--mint); color: #203d37; }
+    .debug-subtract { background: var(--peach); color: #3d2b24; }
     .footer-note { color: var(--muted); font-size: .78rem; text-align: center; margin-top: 25px; }
-    .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); background: #62556b; color: white; padding: 11px 17px; border-radius: 12px; opacity: 0; pointer-events: none; transition: .2s ease; box-shadow: var(--shadow); text-align: center; max-width: 90%; }
+    .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); background: #e5d4a6; color: #263746; padding: 11px 17px; border-radius: 12px; opacity: 0; pointer-events: none; transition: .2s ease; box-shadow: var(--shadow); text-align: center; max-width: 90%; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
     @media (max-width: 720px) {
       .top-grid { grid-template-columns: 1fr; }
@@ -86,56 +97,58 @@
 <body>
   <main class="page">
     <header>
-      <div class="eyebrow">Un pequeño universo de progreso</div>
-      <h1>🌷 Jardín Incremental</h1>
-      <p class="subtitle">Cultiva tu jardín, automatiza la cosecha y renace más fuerte.</p>
+      <div class="eyebrow">✦ Crónicas de los Siete Elementos ✦</div>
+      <h1>✧ Crónicas de Teyvat ✧</h1>
+      <p class="subtitle">Explora el poder elemental, reúne Moras y fortalece tu viaje por Teyvat.</p>
     </header>
 
     <section class="top-grid">
       <div class="panel main-stat">
-        <div class="stat-label">Pétalos disponibles</div>
+        <div class="stat-label">Moras disponibles</div>
         <div class="currency" id="petals">0</div>
-        <div class="per-second" id="perSecond">+0 pétalos / segundo</div>
-        <button class="click-button" id="harvestButton">🌸 Recoger pétalos <span id="clickPower">(+1)</span></button>
+        <div class="per-second" id="perSecond">+0 Moras / segundo</div>
+        <button class="click-button" id="harvestButton">✦ Obtener Moras <span id="clickPower">(+1)</span></button>
         <div class="stats-row">
-          <span>🌱 Generadores: <strong id="ownedCount">0</strong></span>
-          <span>✨ Prestigios: <strong id="prestigeCount">0</strong></span>
-          <span>🌼 Total cosechado: <strong id="lifetime">0</strong></span>
+          <span>✧ Naciones: <strong id="ownedCount">0</strong></span>
+          <span>✧ Renacimientos: <strong id="prestigeCount">0</strong></span>
+          <span>✦ Total reunido: <strong id="lifetime">0</strong></span>
         </div>
       </div>
 
       <div class="panel side-panel">
         <div>
-          <h2>✨ Mejoras del jardín</h2>
-          <p>Invierte pétalos para potenciar toda tu producción y hacer que cada generador trabaje mejor.</p>
+          <h2>✧ Bendiciones elementales</h2>
+          <p>Canaliza tus recursos para potenciar la producción de todos tus aliados y estructuras.</p>
         </div>
         <div>
-          <button class="action-button upgrade-action" id="upgradeButton">🚀 Mejorar incrementales</button>
-          <div class="action-note" id="upgradeInfo">Coste: 50 pétalos · Producción x1.5</div>
+          <button class="action-button upgrade-action" id="upgradeButton">✦ Mejorar estatuas de los siete</button>
+          <div class="action-note" id="upgradeInfo">Coste: 50 Moras · Producción x1.5</div>
         </div>
         <div>
-          <button class="action-button prestige-action" id="prestigeButton">🌟 Ascender (prestigio)</button>
-          <div class="action-note" id="prestigeInfo">Requiere 10.000 pétalos cosechados en total</div>
+          <button class="action-button prestige-action" id="prestigeButton">✧ Ascender a Celestia</button>
+          <div class="action-note" id="prestigeInfo">Requiere 10.000 Moras acumuladas en total</div>
         </div>
       </div>
     </section>
 
     <div class="section-heading">
-      <div><h2>🌿 Tus generadores</h2><p>Compra ayudantes para producir pétalos automáticamente.</p></div>
+      <div><h2>✧ Las ocho fuentes de poder</h2><p>Canaliza la fuerza de las siete naciones y el poder perdido de Khaenri'ah para generar Moras.</p></div>
     </div>
     <section class="generators" id="generators"></section>
-    <p class="footer-note">Tu progreso se guarda automáticamente en este navegador. ¡Vuelve cuando quieras!</p>
+    <p class="footer-note">Tu progreso se guarda automáticamente. Que los Siete guíen tu camino… y que Khaenri’ah no sea olvidada.</p>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     const generatorData = [
-      { id: 'seed', name: 'Semillas', icon: '🌱', description: 'Pequeñas semillas llenas de potencial.', baseCost: 15, baseRate: 0.2 },
-      { id: 'sprout', name: 'Brote', icon: '🌿', description: 'Un brote que produce pétalos sin parar.', baseCost: 100, baseRate: 1.5 },
-      { id: 'flower', name: 'Flores', icon: '🌷', description: 'Flores que perfuman todo el jardín.', baseCost: 750, baseRate: 8 },
-      { id: 'bee', name: 'Colmenas', icon: '🐝', description: 'Abejas trabajadoras que aceleran la cosecha.', baseCost: 5000, baseRate: 45 },
-      { id: 'greenhouse', name: 'Invernaderos', icon: '🏡', description: 'Producción a gran escala y todo el año.', baseCost: 35000, baseRate: 260 },
-      { id: 'fairy', name: 'Hadas del jardín', icon: '🧚', description: 'Magia pura convertida en pétalos.', baseCost: 250000, baseRate: 1600 }
+      { id: 'seed', name: 'Mondstadt', icon: '🌬️', description: 'La ciudad de la libertad, bendecida por el viento.', baseCost: 15, baseRate: 0.2 },
+      { id: 'sprout', name: 'Liyue', icon: '🪨', description: 'La tierra de los contratos y la prosperidad.', baseCost: 100, baseRate: 1.5 },
+      { id: 'flower', name: 'Inazuma', icon: '⚡', description: 'El reino de la eternidad bajo el trueno.', baseCost: 750, baseRate: 8 },
+      { id: 'bee', name: 'Sumeru', icon: '🌿', description: 'La nación de la sabiduría y el conocimiento.', baseCost: 5000, baseRate: 45 },
+      { id: 'greenhouse', name: 'Fontaine', icon: '💧', description: 'La nación de la justicia, donde fluyen las mareas.', baseCost: 35000, baseRate: 260 },
+      { id: 'fairy', name: 'Natlan', icon: '🔥', description: 'La nación de la guerra, el fuego y los guerreros.', baseCost: 250000, baseRate: 1600 },
+      { id: 'snezhnaya', name: 'Snezhnaya', icon: '❄️', description: 'La tierra de la Zarina y los Fatui.', baseCost: 1800000, baseRate: 9500 },
+      { id: 'khaenriah', name: 'Khaenri’ah', icon: '🌑', description: 'El reino subterráneo que desafió a los dioses.', baseCost: 14000000, baseRate: 58000 }
     ];
 
     const freshState = () => ({
@@ -145,6 +158,8 @@
     });
     let state = freshState();
     let toastTimer;
+    let debugOpen = false;
+    let debugAmount = '';
 
     const $ = id => document.getElementById(id);
     const format = value => {
@@ -165,7 +180,7 @@
       $('toast').textContent = message;
       $('toast').classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2200);
+      toastTimer = setTimeout(() => $('toast').classList.remove('show'), 3200);
     }
     function earn(amount) {
       if (!Number.isFinite(amount) || amount <= 0) return;
@@ -183,25 +198,37 @@
             <div class="generator-desc">${g.description}</div>
             <div class="generator-meta">+${format(rate)} / s cada uno</div>
           </div>
-          <button class="buy-button" data-buy="${g.id}" ${state.petals < cost ? 'disabled' : ''}>Comprar<span>🌸 ${format(cost)}</span></button>
+          <div class="generator-actions">
+            <button class="buy-button" data-buy="${g.id}" ${state.petals < cost ? 'disabled' : ''}>Comprar<span>🌸 ${format(cost)}</span></button>
+            ${g.id === 'snezhnaya' ? `
+              <button class="debug-trigger" id="debugTrigger" type="button" aria-label="Abrir debug" title="Abrir debug"></button>
+              <div class="debug-panel" id="debugPanel" ${debugOpen ? '' : 'hidden'}>
+                <label for="debugAmount">Cantidad de Moras</label>
+                <input id="debugAmount" type="number" min="0" step="any" value="${debugAmount}" placeholder="Cantidad">
+                <div class="debug-actions">
+                  <button type="button" class="debug-add" id="debugAdd">Añadir</button>
+                  <button type="button" class="debug-subtract" id="debugSubtract">Sustraer</button>
+                </div>
+              </div>` : ''}
+          </div>
         </article>`;
       }).join('');
     }
     function render() {
       $('petals').textContent = format(state.petals);
-      $('perSecond').textContent = `+${format(ratePerSecond())} pétalos / segundo`;
+      $('perSecond').textContent = `+${format(ratePerSecond())} Moras / segundo`;
       $('clickPower').textContent = `(+${format(state.clickPower * state.prestigeBonus)})`;
       $('ownedCount').textContent = totalOwned();
       $('prestigeCount').textContent = state.prestige;
       $('lifetime').textContent = format(state.lifetime);
       const upgradeCost = globalUpgradeCost();
       $('upgradeButton').disabled = state.petals < upgradeCost;
-      $('upgradeInfo').textContent = `Coste: ${format(upgradeCost)} pétalos · Producción x1.5 (nivel ${state.globalLevel})`;
+      $('upgradeInfo').textContent = `Coste: ${format(upgradeCost)} Moras · Producción x1.5 (nivel ${state.globalLevel})`;
       const requirement = prestigeRequirement();
       $('prestigeButton').disabled = state.lifetime < requirement;
       $('prestigeInfo').textContent = state.lifetime >= requirement
-        ? `¡Listo! Reinicia para ganar +1 esencia (requisito: ${format(requirement)})`
-        : `Requiere ${format(requirement)} pétalos cosechados en total · Te faltan ${format(requirement - state.lifetime)}`;
+        ? `¡Listo! Reinicia para ganar +1 resina (requisito: ${format(requirement)})`
+        : `Requiere ${format(requirement)} Moras acumuladas en total · Te faltan ${format(requirement - state.lifetime)}`;
       renderGenerators();
     }
     function save() {
@@ -218,7 +245,7 @@
         const offlineGain = ratePerSecond() * elapsed;
         if (offlineGain > 0) {
           earn(offlineGain);
-          showToast(`Mientras no estabas, tu jardín produjo ${format(offlineGain)} pétalos.`);
+          showToast(`Mientras no estabas, tu expedición reunió ${format(offlineGain)} Moras.`);
         }
       } catch (error) {
         state = freshState();
@@ -234,7 +261,7 @@
       if (state.petals < cost) return;
       state.petals -= cost;
       state.globalLevel++;
-      showToast('¡Todos tus generadores son más eficientes!');
+      showToast('El mundo se abre a aquellos nobles de corazón');
       render(); save();
     });
     $('prestigeButton').addEventListener('click', () => {
@@ -248,10 +275,35 @@
       state.clickPower = 1;
       state.globalLevel = 0;
       state.owned = Object.fromEntries(generatorData.map(g => [g.id, 0]));
-      showToast(`¡Prestigio conseguido! Ahora tienes x${state.prestigeBonus.toFixed(2)} de bonificación.`);
+      showToast('Un alogeno asciende, una civilizacion cae');
       render(); save();
     });
+    $('generators').addEventListener('input', event => {
+      if (event.target.id === 'debugAmount') debugAmount = event.target.value;
+    });
     $('generators').addEventListener('click', event => {
+      if (event.target.closest('#debugTrigger')) {
+        debugOpen = !debugOpen;
+        render();
+        return;
+      }
+      if (event.target.closest('#debugAdd') || event.target.closest('#debugSubtract')) {
+        const amount = Number(debugAmount);
+        if (!Number.isFinite(amount) || amount < 0 || debugAmount.trim() === '') {
+          showToast('Introduce una cantidad válida de Moras.');
+          return;
+        }
+        if (event.target.closest('#debugAdd')) {
+          earn(amount);
+          showToast(`Se han añadido ${format(amount)} Moras.`);
+        } else {
+          const removed = Math.min(amount, state.petals);
+          state.petals -= removed;
+          showToast(`Se han sustraído ${format(removed)} Moras.`);
+        }
+        render(); save();
+        return;
+      }
       const button = event.target.closest('[data-buy]');
       if (!button) return;
       const g = generatorData.find(item => item.id === button.dataset.buy);
