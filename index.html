@@ -164,9 +164,9 @@
       <div class="gacha-header">
         <div>
           <h2 id="gachaHeading">✧ Invocación del destino</h2>
-          <p>Invoca a una figura legendaria de Teyvat. Solo un personaje puede acompañarte a la vez.</p>
+          <p>Invoca a una figura legendaria de Teyvat usando Destinos entrelazados. Solo un personaje puede acompañarte a la vez.</p>
         </div>
-        <div class="gacha-cost" id="gachaCost">Coste: 500 Moras por deseo</div>
+        <div class="gacha-cost" id="gachaCost">Destinos entrelazados disponibles: 0</div>
       </div>
       <div class="gacha-content">
         <div class="character-card" id="characterCard" aria-live="polite">
@@ -174,10 +174,10 @@
           <div>
             <div class="character-name" id="characterName">Sin personaje equipado</div>
             <div class="character-title" id="characterTitle">El destino aguarda</div>
-            <div class="character-effect" id="characterEffect">Realiza una invocación para obtener a uno de los Siete Arcontes o a Columbina y desbloquear su bendición especial.</div>
+            <div class="character-effect" id="characterEffect">Asciende a Celestia para obtener Destinos entrelazados e invocar a uno de los Siete Arcontes o a Columbina.</div>
           </div>
         </div>
-        <button class="gacha-button" id="gachaButton" type="button">✧ Invocar personaje<small>Un deseo · 500 Moras</small></button>
+        <button class="gacha-button" id="gachaButton" type="button">✧ Invocar personaje<small>1 Destino entrelazado</small></button>
       </div>
       <div class="gacha-roster" id="gachaRoster" aria-label="Personajes disponibles"></div>
     </section>
@@ -221,10 +221,11 @@
       { id: 'tsaritsa', name: 'La Zarina', title: 'Arconte Cryo · Snezhnaya', icon: '❄️', effect: 'El hielo eterno mejora en un 10% adicional la bonificación de cada Renacimiento.', prestige: 0.10 },
       { id: 'columbina', name: 'Columbina', title: 'La Doncella Lunar · Columbina', icon: '🌙', effect: 'El poder lunar aumenta un 50% tanto la producción automática como las Moras por pulsación.', production: 0.50, click: 0.50 }
     ];
-    const GACHA_COST = 500;
+    const WISHES_PER_ASCENSION = 3;
+    const GACHA_WISH_COST = 1;
     const freshState = () => ({
       petals: 0, lifetime: 0, totalEarned: 0, clickPower: 1,
-      globalLevel: 0, prestige: 0, prestigeBonus: 1, character: null,
+      globalLevel: 0, prestige: 0, prestigeBonus: 1, wishes: 0, character: null,
       owned: Object.fromEntries(generatorData.map(g => [g.id, 0])), lastTick: Date.now()
     });
     let state = freshState();
@@ -314,10 +315,10 @@
       $('characterPortrait').textContent = character ? character.icon : '✦';
       $('characterName').textContent = character ? character.name : 'Sin personaje equipado';
       $('characterTitle').textContent = character ? character.title : 'El destino aguarda';
-      $('characterEffect').textContent = character ? character.effect : 'Realiza una invocación para obtener a uno de los Siete Arcontes o a Columbina y desbloquear su bendición especial.';
-      $('gachaButton').disabled = state.petals < GACHA_COST;
-      $('gachaButton').innerHTML = `✧ Invocar personaje<small>Un deseo · ${format(GACHA_COST)} Moras</small>`;
-      $('gachaCost').textContent = `Coste: ${format(GACHA_COST)} Moras por deseo`;
+      $('characterEffect').textContent = character ? character.effect : 'Asciende a Celestia para obtener Destinos entrelazados e invocar a uno de los Siete Arcontes o a Columbina.';
+      $('gachaButton').disabled = state.wishes < GACHA_WISH_COST;
+      $('gachaButton').innerHTML = `✧ Invocar personaje<small>${GACHA_WISH_COST} Destino entrelazado</small>`;
+      $('gachaCost').textContent = `Destinos entrelazados: ${format(state.wishes)}`;
       $('gachaRoster').innerHTML = characterData.map(c => `<span class="roster-chip ${character && character.id === c.id ? 'active' : ''}">${c.icon} ${c.name}</span>`).join('');
     }
     function render() {
@@ -333,8 +334,8 @@
       const requirement = prestigeRequirement();
       $('prestigeButton').disabled = state.lifetime < requirement;
       $('prestigeInfo').textContent = state.lifetime >= requirement
-        ? `¡Listo! Reinicia para ganar +1 resina (requisito: ${format(requirement)})`
-        : `Requiere ${format(requirement)} Moras acumuladas en total · Te faltan ${format(requirement - state.lifetime)}`;
+        ? `¡Listo! Reinicia para ganar +1 resina y +${WISHES_PER_ASCENSION} Destinos entrelazados`
+        : `Requiere ${format(requirement)} Moras acumuladas · Recompensa: +${WISHES_PER_ASCENSION} Destinos entrelazados`;
       renderGenerators();
       renderGacha();
     }
@@ -376,6 +377,7 @@
       if (state.lifetime < requirement) return;
       const essence = Math.floor(state.lifetime / requirement);
       state.prestige += essence;
+      state.wishes += WISHES_PER_ASCENSION;
       state.prestigeBonus = 1 + state.prestige * (0.25 + (characterEffect().prestige || 0));
       state.petals = 0;
       state.lifetime = 0;
@@ -383,11 +385,12 @@
       state.globalLevel = 0;
       state.owned = Object.fromEntries(generatorData.map(g => [g.id, 0]));
       openAscension();
+      showToast(`Has ascendido a Celestia y obtenido ${WISHES_PER_ASCENSION} Destinos entrelazados.`);
       render(); save();
     });
     $('gachaButton').addEventListener('click', () => {
-      if (state.petals < GACHA_COST) return;
-      state.petals -= GACHA_COST;
+      if (state.wishes < GACHA_WISH_COST) return;
+      state.wishes -= GACHA_WISH_COST;
       const result = characterData[Math.floor(Math.random() * characterData.length)];
       const previous = state.character;
       state.character = result.id;
