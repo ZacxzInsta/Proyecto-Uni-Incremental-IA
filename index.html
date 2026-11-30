@@ -80,6 +80,24 @@
     .debug-actions button { flex: 1; border: 0; border-radius: 8px; padding: 7px 5px; font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; }
     .debug-add { background: var(--mint); color: #203d37; }
     .debug-subtract { background: var(--peach); color: #3d2b24; }
+    .gacha-panel { margin: 18px 0 8px; padding: 22px; background: linear-gradient(145deg, rgba(48, 59, 83, .97), rgba(29, 43, 62, .97)); border: 1px solid rgba(206, 190, 232, .4); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .gacha-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .gacha-header h2 { margin: 0; color: #e5d8f5; font-size: 1.25rem; }
+    .gacha-header p { margin: 6px 0 0; color: var(--muted); font-size: .88rem; }
+    .gacha-cost { color: var(--yellow); font-size: .82rem; font-weight: 800; }
+    .gacha-content { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; margin-top: 17px; }
+    .character-card { min-height: 112px; display: flex; align-items: center; gap: 16px; padding: 15px; border: 1px solid rgba(206, 190, 232, .28); border-radius: 15px; background: rgba(12, 22, 37, .38); }
+    .character-portrait { width: 76px; height: 76px; flex: 0 0 76px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(145deg, #59617e, #343d59); border: 1px solid rgba(232, 207, 145, .45); font-size: 2.35rem; }
+    .character-name { color: #f2e8d2; font-size: 1.15rem; font-weight: 900; }
+    .character-title { color: var(--yellow); font-size: .78rem; margin-top: 3px; }
+    .character-effect { color: var(--muted); font-size: .84rem; line-height: 1.45; margin-top: 7px; }
+    .gacha-button { min-width: 170px; padding: 14px 18px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #d9c4ed, #a9b8df); color: #26334c; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #737d9f; }
+    .gacha-button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+    .gacha-button small { display: block; margin-top: 4px; font-size: .72rem; font-weight: 700; }
+    .gacha-roster { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .roster-chip { padding: 5px 9px; border: 1px solid rgba(206, 190, 232, .22); border-radius: 999px; color: var(--muted); background: rgba(12, 22, 37, .25); font-size: .72rem; }
+    .roster-chip.active { color: #f4e5b8; border-color: rgba(232, 207, 145, .65); background: rgba(183, 151, 89, .16); }
+    @media (max-width: 560px) { .gacha-content { grid-template-columns: 1fr; } .gacha-button { width: 100%; } .character-card { align-items: flex-start; } }
     .footer-note { color: var(--muted); font-size: .78rem; text-align: center; margin-top: 25px; }
     .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); background: #e5d4a6; color: #263746; padding: 11px 17px; border-radius: 12px; opacity: 0; pointer-events: none; transition: .2s ease; box-shadow: var(--shadow); text-align: center; max-width: 90%; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -142,6 +160,28 @@
       </div>
     </section>
 
+    <section class="gacha-panel" aria-labelledby="gachaHeading">
+      <div class="gacha-header">
+        <div>
+          <h2 id="gachaHeading">✧ Invocación del destino</h2>
+          <p>Invoca a una figura legendaria de Teyvat. Solo un personaje puede acompañarte a la vez.</p>
+        </div>
+        <div class="gacha-cost" id="gachaCost">Coste: 500 Moras por deseo</div>
+      </div>
+      <div class="gacha-content">
+        <div class="character-card" id="characterCard" aria-live="polite">
+          <div class="character-portrait" id="characterPortrait">✦</div>
+          <div>
+            <div class="character-name" id="characterName">Sin personaje equipado</div>
+            <div class="character-title" id="characterTitle">El destino aguarda</div>
+            <div class="character-effect" id="characterEffect">Realiza una invocación para obtener a uno de los Siete Arcontes o a Columbina y desbloquear su bendición especial.</div>
+          </div>
+        </div>
+        <button class="gacha-button" id="gachaButton" type="button">✧ Invocar personaje<small>Un deseo · 500 Moras</small></button>
+      </div>
+      <div class="gacha-roster" id="gachaRoster" aria-label="Personajes disponibles"></div>
+    </section>
+
     <div class="section-heading">
       <div><h2>✧ Las ocho fuentes de poder</h2><p>Canaliza la fuerza de las siete naciones y el poder perdido de Khaenri'ah para generar Moras.</p></div>
     </div>
@@ -171,9 +211,20 @@
       { id: 'khaenriah', name: 'Khaenri’ah', icon: '🌑', description: 'El reino subterráneo que desafió a los dioses.', baseCost: 14000000, baseRate: 58000 }
     ];
 
+    const characterData = [
+      { id: 'venti', name: 'Venti', title: 'Arconte Anemo · Mondstadt', icon: '🌬️', effect: 'La brisa duplica las Moras obtenidas al pulsar el botón principal.', click: 1 },
+      { id: 'zhongli', name: 'Zhongli', title: 'Arconte Geo · Liyue', icon: '🪨', effect: 'La firmeza de la roca aumenta un 25% la producción automática.', production: 0.25 },
+      { id: 'raiden', name: 'Shogun Raiden', title: 'Arconte Electro · Inazuma', icon: '⚡', effect: 'La eternidad potencia un 20% la producción y un 25% las Moras por pulsación.', production: 0.20, click: 0.25 },
+      { id: 'nahida', name: 'Nahida', title: 'Arconte Dendro · Sumeru', icon: '🌿', effect: 'La sabiduría reduce un 20% el coste de compra de todas las fuentes.', discount: 0.20 },
+      { id: 'furina', name: 'Furina', title: 'Arconte Hydro · Fontaine', icon: '💧', effect: 'El espectáculo aumenta un 35% toda la producción automática.', production: 0.35 },
+      { id: 'mavuika', name: 'Mavuika', title: 'Arconte Pyro · Natlan', icon: '🔥', effect: 'La llama aumenta un 20% la producción y duplica las Moras por pulsación.', production: 0.20, click: 1 },
+      { id: 'tsaritsa', name: 'La Zarina', title: 'Arconte Cryo · Snezhnaya', icon: '❄️', effect: 'El hielo eterno mejora en un 10% adicional la bonificación de cada Renacimiento.', prestige: 0.10 },
+      { id: 'columbina', name: 'Columbina', title: 'La Doncella Lunar · Columbina', icon: '🌙', effect: 'El poder lunar aumenta un 50% tanto la producción automática como las Moras por pulsación.', production: 0.50, click: 0.50 }
+    ];
+    const GACHA_COST = 500;
     const freshState = () => ({
       petals: 0, lifetime: 0, totalEarned: 0, clickPower: 1,
-      globalLevel: 0, prestige: 0, prestigeBonus: 1,
+      globalLevel: 0, prestige: 0, prestigeBonus: 1, character: null,
       owned: Object.fromEntries(generatorData.map(g => [g.id, 0])), lastTick: Date.now()
     });
     let state = freshState();
@@ -189,8 +240,11 @@
       while (value >= 1000 && unit < units.length - 1) { value /= 1000; unit++; }
       return value.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + units[unit];
     };
-    const generatorCost = g => Math.floor(g.baseCost * Math.pow(1.15, state.owned[g.id]));
-    const productionMultiplier = () => Math.pow(1.5, state.globalLevel) * state.prestigeBonus;
+    const equippedCharacter = () => characterData.find(c => c.id === state.character) || null;
+    const characterEffect = () => equippedCharacter() || {};
+    const generatorCost = g => Math.max(1, Math.floor(g.baseCost * Math.pow(1.15, state.owned[g.id]) * (1 - (characterEffect().discount || 0))));
+    const productionMultiplier = () => Math.pow(1.5, state.globalLevel) * state.prestigeBonus * (1 + (characterEffect().production || 0));
+    const clickMultiplier = () => 1 + (characterEffect().click || 0);
     const ratePerSecond = () => generatorData.reduce((sum, g) => sum + state.owned[g.id] * g.baseRate, 0) * productionMultiplier();
     const totalOwned = () => Object.values(state.owned).reduce((a, b) => a + b, 0);
     const globalUpgradeCost = () => Math.floor(50 * Math.pow(4, state.globalLevel));
@@ -255,10 +309,21 @@
         </article>`;
       }).join('');
     }
+    function renderGacha() {
+      const character = equippedCharacter();
+      $('characterPortrait').textContent = character ? character.icon : '✦';
+      $('characterName').textContent = character ? character.name : 'Sin personaje equipado';
+      $('characterTitle').textContent = character ? character.title : 'El destino aguarda';
+      $('characterEffect').textContent = character ? character.effect : 'Realiza una invocación para obtener a uno de los Siete Arcontes o a Columbina y desbloquear su bendición especial.';
+      $('gachaButton').disabled = state.petals < GACHA_COST;
+      $('gachaButton').innerHTML = `✧ Invocar personaje<small>Un deseo · ${format(GACHA_COST)} Moras</small>`;
+      $('gachaCost').textContent = `Coste: ${format(GACHA_COST)} Moras por deseo`;
+      $('gachaRoster').innerHTML = characterData.map(c => `<span class="roster-chip ${character && character.id === c.id ? 'active' : ''}">${c.icon} ${c.name}</span>`).join('');
+    }
     function render() {
       $('petals').textContent = format(state.petals);
       $('perSecond').textContent = `+${format(ratePerSecond())} Moras / segundo`;
-      $('clickPower').textContent = `(+${format(state.clickPower * state.prestigeBonus)})`;
+      $('clickPower').textContent = `(+${format(state.clickPower * state.prestigeBonus * clickMultiplier())})`;
       $('ownedCount').textContent = totalOwned();
       $('prestigeCount').textContent = state.prestige;
       $('lifetime').textContent = format(state.lifetime);
@@ -271,6 +336,7 @@
         ? `¡Listo! Reinicia para ganar +1 resina (requisito: ${format(requirement)})`
         : `Requiere ${format(requirement)} Moras acumuladas en total · Te faltan ${format(requirement - state.lifetime)}`;
       renderGenerators();
+      renderGacha();
     }
     function save() {
       state.lastTick = Date.now();
@@ -294,7 +360,7 @@
     }
 
     $('harvestButton').addEventListener('click', () => {
-      earn(state.clickPower * state.prestigeBonus);
+      earn(state.clickPower * state.prestigeBonus * clickMultiplier());
       render();
     });
     $('upgradeButton').addEventListener('click', () => {
@@ -310,7 +376,7 @@
       if (state.lifetime < requirement) return;
       const essence = Math.floor(state.lifetime / requirement);
       state.prestige += essence;
-      state.prestigeBonus = 1 + state.prestige * 0.25;
+      state.prestigeBonus = 1 + state.prestige * (0.25 + (characterEffect().prestige || 0));
       state.petals = 0;
       state.lifetime = 0;
       state.clickPower = 1;
@@ -319,6 +385,21 @@
       openAscension();
       render(); save();
     });
+    $('gachaButton').addEventListener('click', () => {
+      if (state.petals < GACHA_COST) return;
+      state.petals -= GACHA_COST;
+      const result = characterData[Math.floor(Math.random() * characterData.length)];
+      const previous = state.character;
+      state.character = result.id;
+      // Recalculate the prestige factor immediately if the newly equipped character affects it.
+      state.prestigeBonus = 1 + state.prestige * (0.25 + (characterEffect().prestige || 0));
+      showToast(previous === result.id
+        ? `¡${result.name} ha vuelto a responder a tu deseo! Su bendición sigue activa.`
+        : `¡Invocación obtenida: ${result.name}! ${result.effect}`);
+      render();
+      save();
+    });
+
     $('generators').addEventListener('input', event => {
       if (event.target.id === 'debugAmount') debugAmount = event.target.value;
     });
