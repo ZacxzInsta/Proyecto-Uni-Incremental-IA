@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Crónicas de Teyvat — Incremental</title>
+  <title>Chronicles of Teyvat — Incremental</title>
   <style>
     :root {
       --bg: #101c2a;
@@ -32,9 +32,37 @@
       color: var(--text);
       font-family: var(--font);
     }
-    button { font: inherit; }
+    button, select { font: inherit; }
     .page { width: min(1100px, 92%); margin: 0 auto; padding: 34px 0 50px; }
-    header { text-align: center; margin-bottom: 24px; }
+    header { position: relative; text-align: center; margin-bottom: 24px; }
+    .lang-bar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+    .lang-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(23, 43, 58, .85);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease;
+    }
+    .lang-btn:hover { color: var(--text); transform: none; filter: none; }
+    .lang-btn.active {
+      background: linear-gradient(135deg, #e8cf91, #c5a969);
+      color: #1b2b38;
+    }
     .eyebrow { color: var(--yellow); font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
     h1 { margin: 8px 0 6px; font-size: clamp(2rem, 5vw, 3.3rem); letter-spacing: .035em; color: #f0dfb5; text-shadow: 0 3px 18px rgba(196, 166, 102, .22); }
     .subtitle { color: var(--muted); margin: 0; }
@@ -126,36 +154,42 @@
 <body>
   <main class="page">
     <header>
-      <div class="eyebrow">✦ Crónicas de los Siete Elementos ✦</div>
-      <h1>✧ Crónicas de Teyvat ✧</h1>
-      <p class="subtitle">Explora el poder elemental, reúne Moras y fortalece tu viaje por Teyvat.</p>
+      <div class="lang-bar">
+        <div class="lang-picker" role="group" aria-label="Language selector">
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="es">ES</button>
+        </div>
+      </div>
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="mainTitle"></h1>
+      <p class="subtitle" id="subtitle"></p>
     </header>
 
     <section class="top-grid">
       <div class="panel main-stat">
-        <div class="stat-label">Moras disponibles</div>
+        <div class="stat-label" id="statLabel"></div>
         <div class="currency" id="petals">0</div>
-        <div class="per-second" id="perSecond">+0 Moras / segundo</div>
-        <button class="click-button" id="harvestButton">✦ Obtener Moras <span id="clickPower">(+1)</span></button>
+        <div class="per-second" id="perSecond"></div>
+        <button class="click-button" id="harvestButton"><span id="harvestLabel"></span> <span id="clickPower">(+1)</span></button>
         <div class="stats-row">
-          <span>✧ Naciones: <strong id="ownedCount">0</strong></span>
-          <span>✧ Renacimientos: <strong id="prestigeCount">0</strong></span>
-          <span>✦ Total reunido: <strong id="lifetime">0</strong></span>
+          <span>✧ <span id="ownedLabel"></span>: <strong id="ownedCount">0</strong></span>
+          <span>✧ <span id="prestigeLabel"></span>: <strong id="prestigeCount">0</strong></span>
+          <span>✦ <span id="lifetimeLabel"></span>: <strong id="lifetime">0</strong></span>
         </div>
       </div>
 
       <div class="panel side-panel">
         <div>
-          <h2>✧ Bendiciones elementales</h2>
-          <p>Canaliza tus recursos para potenciar la producción de todos tus aliados y estructuras.</p>
+          <h2 id="blessingsTitle"></h2>
+          <p id="blessingsDesc"></p>
         </div>
         <div>
-          <button class="action-button upgrade-action" id="upgradeButton">✦ Mejorar estatuas de los siete</button>
-          <div class="action-note" id="upgradeInfo">Coste: 50 Moras · Producción x1.5</div>
+          <button class="action-button upgrade-action" id="upgradeButton"></button>
+          <div class="action-note" id="upgradeInfo"></div>
         </div>
         <div>
-          <button class="action-button prestige-action" id="prestigeButton">✧ Ascender a Celestia</button>
-          <div class="action-note" id="prestigeInfo">Requiere 10.000 Moras acumuladas en total</div>
+          <button class="action-button prestige-action" id="prestigeButton"></button>
+          <div class="action-note" id="prestigeInfo"></div>
         </div>
       </div>
     </section>
@@ -163,69 +197,218 @@
     <section class="gacha-panel" aria-labelledby="gachaHeading">
       <div class="gacha-header">
         <div>
-          <h2 id="gachaHeading">✧ Invocación del destino</h2>
-          <p>Invoca a una figura legendaria de Teyvat usando Destinos entrelazados. Solo un personaje puede acompañarte a la vez.</p>
+          <h2 id="gachaHeading"></h2>
+          <p id="gachaDesc"></p>
         </div>
-        <div class="gacha-cost" id="gachaCost">Destinos entrelazados disponibles: 0</div>
+        <div class="gacha-cost" id="gachaCost"></div>
       </div>
       <div class="gacha-content">
         <div class="character-card" id="characterCard" aria-live="polite">
           <div class="character-portrait" id="characterPortrait">✦</div>
           <div>
-            <div class="character-name" id="characterName">Sin personaje equipado</div>
-            <div class="character-title" id="characterTitle">El destino aguarda</div>
-            <div class="character-effect" id="characterEffect">Asciende a Celestia para obtener Destinos entrelazados e invocar a uno de los Siete Arcontes o a Columbina.</div>
+            <div class="character-name" id="characterName"></div>
+            <div class="character-title" id="characterTitle"></div>
+            <div class="character-effect" id="characterEffect"></div>
           </div>
         </div>
-        <button class="gacha-button" id="gachaButton" type="button">✧ Invocar personaje<small>1 Destino entrelazado</small></button>
+        <button class="gacha-button" id="gachaButton" type="button"></button>
       </div>
-      <div class="gacha-roster" id="gachaRoster" aria-label="Personajes disponibles"></div>
+      <div class="gacha-roster" id="gachaRoster"></div>
     </section>
 
     <div class="section-heading">
-      <div><h2>✧ Las ocho fuentes de poder</h2><p>Canaliza la fuerza de las siete naciones y el poder perdido de Khaenri'ah para generar Moras.</p></div>
+      <div><h2 id="sourcesTitle"></h2><p id="sourcesDesc"></p></div>
     </div>
     <section class="generators" id="generators"></section>
-    <p class="footer-note">Tu progreso se guarda automáticamente. Que los Siete guíen tu camino… y que Khaenri’ah no sea olvidada.</p>
+    <p class="footer-note" id="footerNote"></p>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="ascension-overlay" id="ascensionOverlay" aria-hidden="true">
     <section class="ascension-dialog" role="dialog" aria-modal="true" aria-labelledby="ascensionQuote">
       <div class="ascension-emblem" aria-hidden="true">✧</div>
-      <div class="ascension-kicker">Crónica de la Ascensión</div>
-      <blockquote class="ascension-quote" id="ascensionQuote">“Un alogeno asciende, una civilizacion cae”</blockquote>
+      <div class="ascension-kicker" id="ascensionKicker"></div>
+      <blockquote class="ascension-quote" id="ascensionQuote"></blockquote>
       <div class="ascension-attribution">— Nukvah</div>
-      <button class="ascension-close" id="closeAscension" type="button">Cerrar</button>
+      <button class="ascension-close" id="closeAscension" type="button"></button>
     </section>
   </div>
 
   <script>
+    const i18n = {
+      en: {
+        docTitle: 'Chronicles of Teyvat — Incremental',
+        langAria: 'Language selector',
+        eyebrow: '✦ Chronicles of the Seven Elements ✦',
+        mainTitle: '✧ Chronicles of Teyvat ✧',
+        subtitle: 'Harness elemental energy, amass Mora, and forge your journey across Teyvat.',
+        statLabel: 'Available Mora',
+        perSecond: rate => `+${rate} Mora / sec`,
+        harvestLabel: '✦ Gather Mora',
+        ownedLabel: 'Nations',
+        prestigeLabel: 'Ascensions',
+        lifetimeLabel: 'Total Mora Earned',
+        blessingsTitle: '✧ Elemental Blessings',
+        blessingsDesc: 'Channel your Mora to empower the output of all your nations and allies.',
+        upgradeButton: '✦ Upgrade Statues of The Seven',
+        upgradeInfo: (cost, level) => `Cost: ${cost} Mora · Output ×1.5 (Level ${level})`,
+        prestigeButton: '✧ Ascend to Celestia',
+        prestigeReady: (req, wishes) => `Ready! Ascend to gain +1 Original Resin and +${wishes} Intertwined Fates (req: ${req})`,
+        prestigeLocked: (req, wishes) => `Requires ${req} total Mora earned · Reward: +${wishes} Intertwined Fates`,
+        gachaHeading: '✧ Character Event Wish',
+        gachaDesc: 'Wish for a legendary figure of Teyvat using Intertwined Fates. Only one character may join your party at a time.',
+        gachaCost: count => `Intertwined Fates: ${count}`,
+        noCharName: 'No Character Equipped',
+        noCharTitle: 'The stars await your wish',
+        noCharEffect: 'Ascend to Celestia to earn Intertwined Fates and wish for one of The Seven Archons or Columbina.',
+        gachaBtnMain: '✧ Make a Wish',
+        gachaBtnSub: cost => `${cost} Intertwined Fate`,
+        rosterAria: 'Available characters',
+        sourcesTitle: '✧ The Eight Sources of Power',
+        sourcesDesc: 'Channel the might of the Seven Nations and the fallen power of Khaenri’ah to generate Mora.',
+        buyButton: 'Claim',
+        rateEach: rate => `+${rate} / sec each`,
+        debugAria: 'Open debug menu',
+        debugLabel: 'Amount of Mora',
+        debugPlaceholder: 'Amount',
+        debugAdd: 'Add',
+        debugSubtract: 'Subtract',
+        footerNote: 'Your progress saves automatically. May The Seven guide your path… and may Khaenri’ah never be forgotten.',
+        ascensionKicker: 'Chronicle of Ascension',
+        ascensionQuote: '“An allogene ascends, a civilization falls”',
+        ascensionClose: 'Close',
+        units: ['', 'K', 'M', 'B', 'T', 'Qa'],
+        locale: 'en-US',
+        toastOffline: amount => `While you were away, your expedition gathered ${amount} Mora.`,
+        toastUpgrade: 'The world opens itself to those with noble hearts.',
+        toastAscend: wishes => `You have ascended to Celestia and obtained ${wishes} Intertwined Fates.`,
+        toastGachaDupe: name => `${name} answered your wish once more! Their blessing remains active.`,
+        toastGachaNew: (name, effect) => `Wish obtained: ${name}! ${effect}`,
+        toastDebugInvalid: 'Enter a valid amount of Mora.',
+        toastDebugAdd: amount => `Added ${amount} Mora.`,
+        toastDebugSub: amount => `Removed ${amount} Mora.`,
+        generators: {
+          seed: { name: 'Mondstadt', desc: 'The City of Freedom, blessed by the Anemo winds.' },
+          sprout: { name: 'Liyue', desc: 'The Harbor of Contracts and boundless prosperity.' },
+          flower: { name: 'Inazuma', desc: 'The Realm of Eternity beneath the Electro storm.' },
+          bee: { name: 'Sumeru', desc: 'The Nation of Wisdom, Dendro, and endless knowledge.' },
+          greenhouse: { name: 'Fontaine', desc: 'The Nation of Justice, where Hydro tides converge.' },
+          fairy: { name: 'Natlan', desc: 'The Nation of War, Pyro flames, and fierce warriors.' },
+          snezhnaya: { name: 'Snezhnaya', desc: 'The Cryo domain of the Tsaritsa and the Fatui.' },
+          khaenriah: { name: 'Khaenri’ah', desc: 'The subterranean kingdom that defied the Heavenly Principles.' }
+        },
+        characters: {
+          venti: { name: 'Venti', title: 'Anemo Archon · Mondstadt', effect: 'Guiding winds double the Mora gained when clicking the main button.' },
+          zhongli: { name: 'Zhongli', title: 'Geo Archon · Liyue', effect: 'Steadfast stone increases automatic Mora production by 25%.' },
+          raiden: { name: 'Raiden Shogun', title: 'Electro Archon · Inazuma', effect: 'Eternity boosts automatic production by 20% and Mora per click by 25%.' },
+          nahida: { name: 'Nahida', title: 'Dendro Archon · Sumeru', effect: 'Boundless wisdom reduces the Mora cost of all nations by 20%.' },
+          furina: { name: 'Furina', title: 'Hydro Archon · Fontaine', effect: 'Grand spectacle increases all automatic Mora production by 35%.' },
+          mavuika: { name: 'Mavuika', title: 'Pyro Archon · Natlan', effect: 'Blazing flame increases automatic production by 20% and doubles Mora per click.' },
+          tsaritsa: { name: 'The Tsaritsa', title: 'Cryo Archon · Snezhnaya', effect: 'Everlasting frost adds an extra +10% bonus to every Ascension.' },
+          columbina: { name: 'Columbina', title: 'The Damselette · Columbina', effect: 'Lunar authority boosts both automatic production and Mora per click by 50%.' }
+        }
+      },
+      es: {
+        docTitle: 'Crónicas de Teyvat — Incremental',
+        langAria: 'Selector de idioma',
+        eyebrow: '✦ Crónicas de los Siete Elementos ✦',
+        mainTitle: '✧ Crónicas de Teyvat ✧',
+        subtitle: 'Explora el poder elemental, reúne Moras y fortalece tu viaje por Teyvat.',
+        statLabel: 'Moras disponibles',
+        perSecond: rate => `+${rate} Moras / segundo`,
+        harvestLabel: '✦ Obtener Moras',
+        ownedLabel: 'Naciones',
+        prestigeLabel: 'Renacimientos',
+        lifetimeLabel: 'Total reunido',
+        blessingsTitle: '✧ Bendiciones elementales',
+        blessingsDesc: 'Canaliza tus recursos para potenciar la producción de todos tus aliados y estructuras.',
+        upgradeButton: '✦ Mejorar estatuas de los siete',
+        upgradeInfo: (cost, level) => `Coste: ${cost} Moras · Producción x1.5 (nivel ${level})`,
+        prestigeButton: '✧ Ascender a Celestia',
+        prestigeReady: (req, wishes) => `¡Listo! Reinicia para ganar +1 resina y +${wishes} Destinos entrelazados (requisito: ${req})`,
+        prestigeLocked: (req, wishes) => `Requiere ${req} Moras acumuladas · Recompensa: +${wishes} Destinos entrelazados`,
+        gachaHeading: '✧ Invocación del destino',
+        gachaDesc: 'Invoca a una figura legendaria de Teyvat usando Destinos entrelazados. Solo un personaje puede acompañarte a la vez.',
+        gachaCost: count => `Destinos entrelazados: ${count}`,
+        noCharName: 'Sin personaje equipado',
+        noCharTitle: 'El destino aguarda',
+        noCharEffect: 'Asciende a Celestia para obtener Destinos entrelazados e invocar a uno de los Siete Arcontes o a Columbina.',
+        gachaBtnMain: '✧ Invocar personaje',
+        gachaBtnSub: cost => `${cost} Destino entrelazado`,
+        rosterAria: 'Personajes disponibles',
+        sourcesTitle: '✧ Las ocho fuentes de poder',
+        sourcesDesc: "Canaliza la fuerza de las siete naciones y el poder perdido de Khaenri'ah para generar Moras.",
+        buyButton: 'Comprar',
+        rateEach: rate => `+${rate} / s cada uno`,
+        debugAria: 'Abrir debug',
+        debugLabel: 'Cantidad de Moras',
+        debugPlaceholder: 'Cantidad',
+        debugAdd: 'Añadir',
+        debugSubtract: 'Sustraer',
+        footerNote: 'Tu progreso se guarda automáticamente. Que los Siete guíen tu camino… y que Khaenri’ah no sea olvidada.',
+        ascensionKicker: 'Crónica de la Ascensión',
+        ascensionQuote: '“Un alogeno asciende, una civilizacion cae”',
+        ascensionClose: 'Cerrar',
+        units: ['', ' mil', ' M', ' B', ' T', ' Qa'],
+        locale: 'es-ES',
+        toastOffline: amount => `Mientras no estabas, tu expedición reunió ${amount} Moras.`,
+        toastUpgrade: 'El mundo se abre a aquellos nobles de corazón',
+        toastAscend: wishes => `Has ascendido a Celestia y obtenido ${wishes} Destinos entrelazados.`,
+        toastGachaDupe: name => `¡${name} ha vuelto a responder a tu deseo! Su bendición sigue activa.`,
+        toastGachaNew: (name, effect) => `¡Invocación obtenida: ${name}! ${effect}`,
+        toastDebugInvalid: 'Introduce una cantidad válida de Moras.',
+        toastDebugAdd: amount => `Se han añadido ${amount} Moras.`,
+        toastDebugSub: amount => `Se han sustraído ${amount} Moras.`,
+        generators: {
+          seed: { name: 'Mondstadt', desc: 'La ciudad de la libertad, bendecida por el viento.' },
+          sprout: { name: 'Liyue', desc: 'La tierra de los contratos y la prosperidad.' },
+          flower: { name: 'Inazuma', desc: 'El reino de la eternidad bajo el trueno.' },
+          bee: { name: 'Sumeru', desc: 'La nación de la sabiduría y el conocimiento.' },
+          greenhouse: { name: 'Fontaine', desc: 'La nación de la justicia, donde fluyen las mareas.' },
+          fairy: { name: 'Natlan', desc: 'La nación de la guerra, el fuego y los guerreros.' },
+          snezhnaya: { name: 'Snezhnaya', desc: 'La tierra de la Zarina y los Fatui.' },
+          khaenriah: { name: 'Khaenri’ah', desc: 'El reino subterráneo que desafió a los dioses.' }
+        },
+        characters: {
+          venti: { name: 'Venti', title: 'Arconte Anemo · Mondstadt', effect: 'La brisa duplica las Moras obtenidas al pulsar el botón principal.' },
+          zhongli: { name: 'Zhongli', title: 'Arconte Geo · Liyue', effect: 'La firmeza de la roca aumenta un 25% la producción automática.' },
+          raiden: { name: 'Shogun Raiden', title: 'Arconte Electro · Inazuma', effect: 'La eternidad potencia un 20% la producción y un 25% las Moras por pulsación.' },
+          nahida: { name: 'Nahida', title: 'Arconte Dendro · Sumeru', effect: 'La sabiduría reduce un 20% el coste de compra de todas las fuentes.' },
+          furina: { name: 'Furina', title: 'Arconte Hydro · Fontaine', effect: 'El espectáculo aumenta un 35% toda la producción automática.' },
+          mavuika: { name: 'Mavuika', title: 'Arconte Pyro · Natlan', effect: 'La llama aumenta un 20% la producción y duplica las Moras por pulsación.' },
+          tsaritsa: { name: 'La Zarina', title: 'Arconte Cryo · Snezhnaya', effect: 'El hielo eterno mejora en un 10% adicional la bonificación de cada Renacimiento.' },
+          columbina: { name: 'Columbina', title: 'La Doncella Lunar · Columbina', effect: 'El poder lunar aumenta un 50% tanto la producción automática como las Moras por pulsación.' }
+        }
+      }
+    };
+
     const generatorData = [
-      { id: 'seed', name: 'Mondstadt', icon: '🌬️', description: 'La ciudad de la libertad, bendecida por el viento.', baseCost: 15, baseRate: 0.2 },
-      { id: 'sprout', name: 'Liyue', icon: '🪨', description: 'La tierra de los contratos y la prosperidad.', baseCost: 100, baseRate: 1.5 },
-      { id: 'flower', name: 'Inazuma', icon: '⚡', description: 'El reino de la eternidad bajo el trueno.', baseCost: 750, baseRate: 8 },
-      { id: 'bee', name: 'Sumeru', icon: '🌿', description: 'La nación de la sabiduría y el conocimiento.', baseCost: 5000, baseRate: 45 },
-      { id: 'greenhouse', name: 'Fontaine', icon: '💧', description: 'La nación de la justicia, donde fluyen las mareas.', baseCost: 35000, baseRate: 260 },
-      { id: 'fairy', name: 'Natlan', icon: '🔥', description: 'La nación de la guerra, el fuego y los guerreros.', baseCost: 250000, baseRate: 1600 },
-      { id: 'snezhnaya', name: 'Snezhnaya', icon: '❄️', description: 'La tierra de la Zarina y los Fatui.', baseCost: 1800000, baseRate: 9500 },
-      { id: 'khaenriah', name: 'Khaenri’ah', icon: '🌑', description: 'El reino subterráneo que desafió a los dioses.', baseCost: 14000000, baseRate: 58000 }
+      { id: 'seed', icon: '🌬️', baseCost: 15, baseRate: 0.2 },
+      { id: 'sprout', icon: '🪨', baseCost: 100, baseRate: 1.5 },
+      { id: 'flower', icon: '⚡', baseCost: 750, baseRate: 8 },
+      { id: 'bee', icon: '🌿', baseCost: 5000, baseRate: 45 },
+      { id: 'greenhouse', icon: '💧', baseCost: 35000, baseRate: 260 },
+      { id: 'fairy', icon: '🔥', baseCost: 250000, baseRate: 1600 },
+      { id: 'snezhnaya', icon: '❄️', baseCost: 1800000, baseRate: 9500 },
+      { id: 'khaenriah', icon: '🌑', baseCost: 14000000, baseRate: 58000 }
     ];
 
     const characterData = [
-      { id: 'venti', name: 'Venti', title: 'Arconte Anemo · Mondstadt', icon: '🌬️', effect: 'La brisa duplica las Moras obtenidas al pulsar el botón principal.', click: 1 },
-      { id: 'zhongli', name: 'Zhongli', title: 'Arconte Geo · Liyue', icon: '🪨', effect: 'La firmeza de la roca aumenta un 25% la producción automática.', production: 0.25 },
-      { id: 'raiden', name: 'Shogun Raiden', title: 'Arconte Electro · Inazuma', icon: '⚡', effect: 'La eternidad potencia un 20% la producción y un 25% las Moras por pulsación.', production: 0.20, click: 0.25 },
-      { id: 'nahida', name: 'Nahida', title: 'Arconte Dendro · Sumeru', icon: '🌿', effect: 'La sabiduría reduce un 20% el coste de compra de todas las fuentes.', discount: 0.20 },
-      { id: 'furina', name: 'Furina', title: 'Arconte Hydro · Fontaine', icon: '💧', effect: 'El espectáculo aumenta un 35% toda la producción automática.', production: 0.35 },
-      { id: 'mavuika', name: 'Mavuika', title: 'Arconte Pyro · Natlan', icon: '🔥', effect: 'La llama aumenta un 20% la producción y duplica las Moras por pulsación.', production: 0.20, click: 1 },
-      { id: 'tsaritsa', name: 'La Zarina', title: 'Arconte Cryo · Snezhnaya', icon: '❄️', effect: 'El hielo eterno mejora en un 10% adicional la bonificación de cada Renacimiento.', prestige: 0.10 },
-      { id: 'columbina', name: 'Columbina', title: 'La Doncella Lunar · Columbina', icon: '🌙', effect: 'El poder lunar aumenta un 50% tanto la producción automática como las Moras por pulsación.', production: 0.50, click: 0.50 }
+      { id: 'venti', icon: '🌬️', click: 1 },
+      { id: 'zhongli', icon: '🪨', production: 0.25 },
+      { id: 'raiden', icon: '⚡', production: 0.20, click: 0.25 },
+      { id: 'nahida', icon: '🌿', discount: 0.20 },
+      { id: 'furina', icon: '💧', production: 0.35 },
+      { id: 'mavuika', icon: '🔥', production: 0.20, click: 1 },
+      { id: 'tsaritsa', icon: '❄️', prestige: 0.10 },
+      { id: 'columbina', icon: '🌙', production: 0.50, click: 0.50 }
     ];
+
     const WISHES_PER_ASCENSION = 3;
     const GACHA_WISH_COST = 1;
     const freshState = () => ({
       petals: 0, lifetime: 0, totalEarned: 0, clickPower: 1,
       globalLevel: 0, prestige: 0, prestigeBonus: 1, wishes: 0, character: null,
+      lang: 'en',
       owned: Object.fromEntries(generatorData.map(g => [g.id, 0])), lastTick: Date.now()
     });
     let state = freshState();
@@ -234,12 +417,14 @@
     let debugAmount = '';
 
     const $ = id => document.getElementById(id);
+    const t = () => i18n[state.lang] || i18n.en;
     const format = value => {
-      if (value < 1000) return value.toLocaleString('es-ES', { maximumFractionDigits: 1 });
-      const units = ['', ' mil', ' M', ' B', ' T', ' Qa'];
+      const dict = t();
+      if (value < 1000) return value.toLocaleString(dict.locale, { maximumFractionDigits: 1 });
+      const units = dict.units;
       let unit = 0;
       while (value >= 1000 && unit < units.length - 1) { value /= 1000; unit++; }
-      return value.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + units[unit];
+      return value.toLocaleString(dict.locale, { maximumFractionDigits: 2 }) + units[unit];
     };
     const equippedCharacter = () => characterData.find(c => c.id === state.character) || null;
     const characterEffect = () => equippedCharacter() || {};
@@ -284,26 +469,60 @@
       state.lifetime += amount;
       state.totalEarned += amount;
     }
+    function renderStaticText() {
+      const dict = t();
+      document.documentElement.lang = state.lang;
+      document.title = dict.docTitle;
+      document.querySelector('.lang-picker').setAttribute('aria-label', dict.langAria);
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === state.lang;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      $('eyebrow').textContent = dict.eyebrow;
+      $('mainTitle').textContent = dict.mainTitle;
+      $('subtitle').textContent = dict.subtitle;
+      $('statLabel').textContent = dict.statLabel;
+      $('harvestLabel').textContent = dict.harvestLabel;
+      $('ownedLabel').textContent = dict.ownedLabel;
+      $('prestigeLabel').textContent = dict.prestigeLabel;
+      $('lifetimeLabel').textContent = dict.lifetimeLabel;
+      $('blessingsTitle').textContent = dict.blessingsTitle;
+      $('blessingsDesc').textContent = dict.blessingsDesc;
+      $('upgradeButton').textContent = dict.upgradeButton;
+      $('prestigeButton').textContent = dict.prestigeButton;
+      $('gachaHeading').textContent = dict.gachaHeading;
+      $('gachaDesc').textContent = dict.gachaDesc;
+      $('gachaRoster').setAttribute('aria-label', dict.rosterAria);
+      $('sourcesTitle').textContent = dict.sourcesTitle;
+      $('sourcesDesc').textContent = dict.sourcesDesc;
+      $('footerNote').textContent = dict.footerNote;
+      $('ascensionKicker').textContent = dict.ascensionKicker;
+      $('ascensionQuote').textContent = dict.ascensionQuote;
+      $('closeAscension').textContent = dict.ascensionClose;
+    }
     function renderGenerators() {
+      const dict = t();
       $('generators').innerHTML = generatorData.map(g => {
+        const gText = dict.generators[g.id];
         const cost = generatorCost(g);
         const rate = g.baseRate * productionMultiplier();
         return `<article class="generator">
           <div class="generator-info">
-            <div class="generator-title"><span class="generator-icon">${g.icon}</span>${g.name} <span>×${state.owned[g.id]}</span></div>
-            <div class="generator-desc">${g.description}</div>
-            <div class="generator-meta">+${format(rate)} / s cada uno</div>
+            <div class="generator-title"><span class="generator-icon">${g.icon}</span>${gText.name} <span>×${state.owned[g.id]}</span></div>
+            <div class="generator-desc">${gText.desc}</div>
+            <div class="generator-meta">${dict.rateEach(format(rate))}</div>
           </div>
           <div class="generator-actions">
-            <button class="buy-button" data-buy="${g.id}" ${state.petals < cost ? 'disabled' : ''}>Comprar<span>🌸 ${format(cost)}</span></button>
+            <button class="buy-button" data-buy="${g.id}" ${state.petals < cost ? 'disabled' : ''}>${dict.buyButton}<span>🪙 ${format(cost)}</span></button>
             ${g.id === 'snezhnaya' ? `
-              <button class="debug-trigger" id="debugTrigger" type="button" aria-label="Abrir debug" title="Abrir debug"></button>
+              <button class="debug-trigger" id="debugTrigger" type="button" aria-label="${dict.debugAria}" title="${dict.debugAria}"></button>
               <div class="debug-panel" id="debugPanel" ${debugOpen ? '' : 'hidden'}>
-                <label for="debugAmount">Cantidad de Moras</label>
-                <input id="debugAmount" type="number" min="0" step="any" value="${debugAmount}" placeholder="Cantidad">
+                <label for="debugAmount">${dict.debugLabel}</label>
+                <input id="debugAmount" type="number" min="0" step="any" value="${debugAmount}" placeholder="${dict.debugPlaceholder}">
                 <div class="debug-actions">
-                  <button type="button" class="debug-add" id="debugAdd">Añadir</button>
-                  <button type="button" class="debug-subtract" id="debugSubtract">Sustraer</button>
+                  <button type="button" class="debug-add" id="debugAdd">${dict.debugAdd}</button>
+                  <button type="button" class="debug-subtract" id="debugSubtract">${dict.debugSubtract}</button>
                 </div>
               </div>` : ''}
           </div>
@@ -311,31 +530,35 @@
       }).join('');
     }
     function renderGacha() {
+      const dict = t();
       const character = equippedCharacter();
+      const cText = character ? dict.characters[character.id] : null;
       $('characterPortrait').textContent = character ? character.icon : '✦';
-      $('characterName').textContent = character ? character.name : 'Sin personaje equipado';
-      $('characterTitle').textContent = character ? character.title : 'El destino aguarda';
-      $('characterEffect').textContent = character ? character.effect : 'Asciende a Celestia para obtener Destinos entrelazados e invocar a uno de los Siete Arcontes o a Columbina.';
+      $('characterName').textContent = cText ? cText.name : dict.noCharName;
+      $('characterTitle').textContent = cText ? cText.title : dict.noCharTitle;
+      $('characterEffect').textContent = cText ? cText.effect : dict.noCharEffect;
       $('gachaButton').disabled = state.wishes < GACHA_WISH_COST;
-      $('gachaButton').innerHTML = `✧ Invocar personaje<small>${GACHA_WISH_COST} Destino entrelazado</small>`;
-      $('gachaCost').textContent = `Destinos entrelazados: ${format(state.wishes)}`;
-      $('gachaRoster').innerHTML = characterData.map(c => `<span class="roster-chip ${character && character.id === c.id ? 'active' : ''}">${c.icon} ${c.name}</span>`).join('');
+      $('gachaButton').innerHTML = `${dict.gachaBtnMain}<small>${dict.gachaBtnSub(GACHA_WISH_COST)}</small>`;
+      $('gachaCost').textContent = dict.gachaCost(format(state.wishes));
+      $('gachaRoster').innerHTML = characterData.map(c => `<span class="roster-chip ${character && character.id === c.id ? 'active' : ''}">${c.icon} ${dict.characters[c.id].name}</span>`).join('');
     }
     function render() {
+      const dict = t();
+      renderStaticText();
       $('petals').textContent = format(state.petals);
-      $('perSecond').textContent = `+${format(ratePerSecond())} Moras / segundo`;
+      $('perSecond').textContent = dict.perSecond(format(ratePerSecond()));
       $('clickPower').textContent = `(+${format(state.clickPower * state.prestigeBonus * clickMultiplier())})`;
       $('ownedCount').textContent = totalOwned();
       $('prestigeCount').textContent = state.prestige;
       $('lifetime').textContent = format(state.lifetime);
       const upgradeCost = globalUpgradeCost();
       $('upgradeButton').disabled = state.petals < upgradeCost;
-      $('upgradeInfo').textContent = `Coste: ${format(upgradeCost)} Moras · Producción x1.5 (nivel ${state.globalLevel})`;
+      $('upgradeInfo').textContent = dict.upgradeInfo(format(upgradeCost), state.globalLevel);
       const requirement = prestigeRequirement();
       $('prestigeButton').disabled = state.lifetime < requirement;
       $('prestigeInfo').textContent = state.lifetime >= requirement
-        ? `¡Listo! Reinicia para ganar +1 resina y +${WISHES_PER_ASCENSION} Destinos entrelazados`
-        : `Requiere ${format(requirement)} Moras acumuladas · Recompensa: +${WISHES_PER_ASCENSION} Destinos entrelazados`;
+        ? dict.prestigeReady(format(requirement), WISHES_PER_ASCENSION)
+        : dict.prestigeLocked(format(requirement), WISHES_PER_ASCENSION);
       renderGenerators();
       renderGacha();
     }
@@ -349,16 +572,27 @@
         if (!saved || typeof saved !== 'object') return;
         const base = freshState();
         state = { ...base, ...saved, owned: { ...base.owned, ...(saved.owned || {}) } };
+        if (!i18n[state.lang]) state.lang = 'en';
         const elapsed = Math.min(Math.max(0, (Date.now() - (state.lastTick || Date.now())) / 1000), 8 * 60 * 60);
         const offlineGain = ratePerSecond() * elapsed;
         if (offlineGain > 0) {
           earn(offlineGain);
-          showToast(`Mientras no estabas, tu expedición reunió ${format(offlineGain)} Moras.`);
+          showToast(t().toastOffline(format(offlineGain)));
         }
       } catch (error) {
         state = freshState();
       }
     }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextLang = btn.dataset.lang;
+        if (!i18n[nextLang] || state.lang === nextLang) return;
+        state.lang = nextLang;
+        render();
+        save();
+      });
+    });
 
     $('harvestButton').addEventListener('click', () => {
       earn(state.clickPower * state.prestigeBonus * clickMultiplier());
@@ -369,7 +603,7 @@
       if (state.petals < cost) return;
       state.petals -= cost;
       state.globalLevel++;
-      showToast('El mundo se abre a aquellos nobles de corazón');
+      showToast(t().toastUpgrade);
       render(); save();
     });
     $('prestigeButton').addEventListener('click', () => {
@@ -385,7 +619,7 @@
       state.globalLevel = 0;
       state.owned = Object.fromEntries(generatorData.map(g => [g.id, 0]));
       openAscension();
-      showToast(`Has ascendido a Celestia y obtenido ${WISHES_PER_ASCENSION} Destinos entrelazados.`);
+      showToast(t().toastAscend(WISHES_PER_ASCENSION));
       render(); save();
     });
     $('gachaButton').addEventListener('click', () => {
@@ -394,11 +628,11 @@
       const result = characterData[Math.floor(Math.random() * characterData.length)];
       const previous = state.character;
       state.character = result.id;
-      // Recalculate the prestige factor immediately if the newly equipped character affects it.
       state.prestigeBonus = 1 + state.prestige * (0.25 + (characterEffect().prestige || 0));
+      const cText = t().characters[result.id];
       showToast(previous === result.id
-        ? `¡${result.name} ha vuelto a responder a tu deseo! Su bendición sigue activa.`
-        : `¡Invocación obtenida: ${result.name}! ${result.effect}`);
+        ? t().toastGachaDupe(cText.name)
+        : t().toastGachaNew(cText.name, cText.effect));
       render();
       save();
     });
@@ -415,16 +649,16 @@
       if (event.target.closest('#debugAdd') || event.target.closest('#debugSubtract')) {
         const amount = Number(debugAmount);
         if (!Number.isFinite(amount) || amount < 0 || debugAmount.trim() === '') {
-          showToast('Introduce una cantidad válida de Moras.');
+          showToast(t().toastDebugInvalid);
           return;
         }
         if (event.target.closest('#debugAdd')) {
           earn(amount);
-          showToast(`Se han añadido ${format(amount)} Moras.`);
+          showToast(t().toastDebugAdd(format(amount)));
         } else {
           const removed = Math.min(amount, state.petals);
           state.petals -= removed;
-          showToast(`Se han sustraído ${format(removed)} Moras.`);
+          showToast(t().toastDebugSub(format(removed)));
         }
         render(); save();
         return;
